@@ -37,7 +37,7 @@ Finally, the **.enable_debug_logging**, option will enable debug logging within 
 
 ## Adding the library
 Example adding the library to a microzig project: 
-```
+```zig
 const tusb_lib = tusb_dep.artifact("tinyusb_lib");
 b.installArtifact(tusb_lib);
 firmware.add_object_file(tusb_lib.getEmittedBin());
@@ -66,7 +66,7 @@ For example the RP2xxx port in tinyusb lacks irq HW controls so they must be imp
 
 the `cdc_logging` public structure exposes functions which can enable zig global logging through a tinyusb cdc device.  This requires a call to `logging.init(true);` during runtime and also setting up the logging function:
 
-```
+```zig
 // Tinyusb API, the default cdc control,
 const tusb = @import("tusb");
 const logging = tusb.cdc_logging;
