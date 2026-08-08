@@ -32,7 +32,8 @@ var write_timeout_occurred: bool = false;
 // TODO: how can we move the overflow message adding into something else
 const tx_buff_len = 128;
 const overflow_msg = "... \r\n";
-var tx_full_buff: [tx_buff_len + overflow_msg.len]u8 = ([_]u8{' '} ** tx_buff_len ++ overflow_msg).*;
+const blank_msg: [tx_buff_len]u8 = @splat(' ');
+var tx_full_buff: [tx_buff_len + overflow_msg.len]u8 = (blank_msg ++ overflow_msg).*;
 const tx_buff_partial = tx_full_buff[0..128];
 
 pub fn write(comptime fmt: []const u8, args: anytype) void {

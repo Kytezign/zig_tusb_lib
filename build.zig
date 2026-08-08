@@ -19,12 +19,18 @@ fn addCTranslate(tusb_dep: *Build.Dependency) void {
     const b = tusb_dep.builder;
     const tiny_usb_dep = b.dependency("tusb", .{});
     const tusb_src = tiny_usb_dep.path("src");
+
     const tinyusb_c = b.addTranslateC(.{
         .root_source_file = tusb_src.path(b, "tusb.h"),
         .target = tusb_dep.module("tusb_lib").resolved_target.?,
         .optimize = .ReleaseFast,
         .link_libc = false,
     });
+
+    tinyusb_c.addIncludePath(tusb_src);
+
+    // Not sure where these are suposed to come from but it was apparently lost after Zig 0.15
+    tinyusb_c.defineCMacro("wint_t", "unsigned int");
 
     // don't care to expose port spesific functions etc.???
     tinyusb_c.defineCMacro("CFG_TUSB_MCU", "OPT_MCU_NONE");
@@ -37,7 +43,23 @@ fn addCTranslate(tusb_dep: *Build.Dependency) void {
     for (iter) |incl_dir| {
         tinyusb_c.addIncludePath(incl_dir.path);
     }
-    const tusb_api = tinyusb_c.createModule();
+
+    // Do override for some translation issues with zig 0.17.x (not sure which)
+    // Done by compl9ining a helper executable.
+    const original_translation = tinyusb_c.getOutput();
+    const translate_fix_exe = b.addExecutable(.{
+        .name = "ctrans_fix",
+        .root_module = tusb_dep.module("ctranslate_fix"),
+    });
+    const translate_fix = b.addRunArtifact(translate_fix_exe);
+    translate_fix.addFileArg(original_translation);
+
+    const final_translation = translate_fix.addOutputFileArg2("final_header.zig", .{});
+    const tusb_api = b.createModule(.{ .root_source_file = final_translation });
+
+    // end override
+    // const tusb_api = tinyusb_c.createModule();
+
     const tusb_mod = tusb_dep.module("tusb");
     tusb_mod.addImport("tinyusb", tusb_api);
 }
@@ -109,11 +131,23 @@ pub fn build(b: *Build) !void {
     );
 
     tusb_mod.addImport("port", port_mod);
+
+    _ = b.addModule("ctranslate_fix", .{
+        .root_source_file = b.path("buildtools/ctranslate_fix.zig"),
+        .target = b.graph.host,
+        .optimize = optimize,
+        .link_libc = true,
+    });
 }
 
 const tusb_h_contents =
     \\#include_next "tusb.h"
     \\#define TU_ATTR_FAST_FUNC       __attribute__((section(".ram_text")))
+    \\
+    \\#ifdef remove_volatile_cast
+    \\#undef remove_volatile_cast
+    \\#endif
+    \\#define remove_volatile_cast(type, val) ((type)(uintptr_t)(val))
 ;
 
 const PortOptions = enum {
@@ -171,32 +205,6 @@ fn enableDebug(module: *Build.Module) void {
         module.addCMacro("snprintf", "snprintf_");
         module.addCMacro("CFG_TUSB_DEBUG", "3");
     }
-}
-
-fn getTinyUsbCTranslate(
-    b: *Build,
-    target: Build.ResolvedTarget,
-) *Build.Step.TranslateC {
-    const tusb_dep = b.dependency("tusb", .{});
-    const tusb_src = tusb_dep.path("src");
-    const tinyusb_c = b.addTranslateC(.{
-        .root_source_file = tusb_src.path(b, "tusb.h"),
-        .target = target,
-        .optimize = .ReleaseFast,
-        .link_libc = false,
-    });
-
-    tinyusb_c.defineCMacro("CFG_TUSB_MCU", "OPT_MCU_NONE");
-    tinyusb_c.defineCMacro("CFG_TUSB_OS", "OPT_OS_NONE");
-
-    // TinyUSB src folder
-    tinyusb_c.addIncludePath(tusb_src);
-
-    // Add libc for embedded
-    const newlib_dep = b.dependency("newlib", .{});
-    tinyusb_c.addIncludePath(newlib_dep.path("newlib/libc/include"));
-
-    return tinyusb_c;
 }
 
 /// List of all .c files in the tinyUSB src directory less the portable directory files

@@ -5,12 +5,9 @@
     .minimum_zig_version = "0.15.1",
     .dependencies = .{
         .tusb = .{
-            // matches pico-sdk 2.2.0 submodule hash
+            // matches pico-sdk 2.3.0 submodule hash (latest didn't work)
             .url = "git+https://github.com/hathach/tinyusb.git#86ad6e56c1700e85f1c5678607a762cfe3aa2f47",
             .hash = "N-V-__8AAGUZ_gDYqxEdexw7Rfp9YENlWbwlDPQu0bCfKxws",
-            // Latest release (didn't work wth pico-sdk)
-            // .url = "https://github.com/hathach/tinyusb/archive/refs/tags/0.19.0.tar.gz",
-            // .hash = "N-V-__8AAJebBAH6O7lcIkrzHzcWi6qE9wZoM3BhsLLCfuZX",
         },
         .newlib = .{
             .url = "https://sourceware.org/pub/newlib/newlib-4.5.0.20241231.tar.gz",
@@ -23,9 +20,9 @@
             .lazy = true,
         },
         .pico_sdk = .{
-            .url = "https://github.com/raspberrypi/pico-sdk/releases/download/2.2.0/pico-sdk-2.2.0.tar.gz",
-            .sha256 = "sha256:2678fe2b176cf64a7f71cd91749fdf9134c8cf7ff84b7199dfe5ea0d6dba6fa4",
-            .hash = "N-V-__8AAJZDcwFLNdIEF1wutjiH14f8fSET5jNORZIZKCaM",
+            .url = "https://github.com/raspberrypi/pico-sdk/archive/refs/tags/2.3.0.tar.gz",
+            .sha256 = "sha256:d8ab6e8da66eb54f7ec2e69e3275036704736ba25d6a11be327ecf4a51e068f4",
+            .hash = "N-V-__8AACC7gQF8yOyL35E5Ah0a4BNlyEi5CAQu8MEcP7fp",
             .lazy = true,
         },
     },
