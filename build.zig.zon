@@ -30,6 +30,7 @@
         "src",
         "build.zig",
         "build.zig.zon",
+        "buildtools",
         "README.md",
     },
 }
