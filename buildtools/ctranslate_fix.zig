@@ -54,6 +54,7 @@ pub fn main(init: std.process.Init) !void {
             try out.print("{s}\n", .{line});
         }
     }
+    try out.flush();
 
     const stdout = std.Io.File.stdout();
     try stdout.writeStreamingAll(io, "File transformed successfully!\n");
